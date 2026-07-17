@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bookly Agent Console</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="brand">BOOKLY</p>
+        <h1>Agent Console</h1>
+      </div>
+      <div class="header-actions">
+        <div class="view-switch" role="tablist" aria-label="Demo view">
+          <button id="slides-tab" class="view-tab active" role="tab" aria-selected="true">Slides</button>
+          <button id="console-tab" class="view-tab" role="tab" aria-selected="false">Live Console</button>
+        </div>
+        <div class="connection" aria-live="polite">
+          <span id="connection-dot" class="status-dot"></span>
+          <span id="connection-label">Connecting</span>
+        </div>
+      </div>
+    </header>
+
+    <main id="slides-view" class="slides-view">
+      <section class="slide-deck" aria-label="Bookly presentation">
+        <article class="deck-slide editable-slide thesis-slide" aria-label="Bookly presentation slide 1 of 5">
+          <header class="slide-masthead">
+            <span><strong>Bookly.</strong> Voice Support Agent — Prototype</span>
+          </header>
+          <div class="thesis-copy">
+            <h2>Bookly Mark - Natural<br />Conversations with Controlled<br />Actions.</h2>
+            <p class="thesis-subhead">Conversational at the edges. Deterministic at the point of consequence.</p>
+          </div>
+          <section class="principles" aria-label="Three principles">
+            <p class="slide-section-label">Three Principles</p>
+            <div class="principle-grid">
+              <div><span>01 · Clarify</span><h3>Clarify before assuming.</h3><p>Ask for the identifiers we need. Never guess an order, an item, or an intent on the caller's behalf.</p></div>
+              <div><span>02 · Ground</span><h3>Ground answers in trusted systems.</h3><p>Facts come from typed tools and an approved policy store — not from model memory or paraphrase.</p></div>
+              <div><span>03 · Confirm</span><h3>Confirm before changing customer state.</h3><p>A refund, a return, a policy exception — every mutation requires an explicit, code-enforced yes.</p></div>
+            </div>
+          </section>
+          <footer class="slide-outcome"><span>Outcome</span><strong>Faster resolution — without trading away customer trust.</strong></footer>
+        </article>
+        <article class="deck-slide editable-slide architecture-slide" aria-label="Bookly presentation slide 2 of 5">
+          <header class="slide-masthead">
+            <span><strong>Bookly.</strong> Voice Support Agent — Prototype</span>
+          </header>
+
+          <div class="slide-intro">
+            <p class="slide-kicker">Architecture · Inquiry Flow</p>
+            <h2>One conversation, explicit control boundaries.</h2>
+          </div>
+
+          <section class="architecture-section" aria-labelledby="voice-pipeline-title">
+            <p id="voice-pipeline-title" class="slide-section-label">Live Voice Pipeline</p>
+            <div class="pipeline">
+              <div class="pipeline-node">
+                <span>Customer</span>
+                <h3>Caller</h3>
+                <p>PSTN voice, natural turn-taking</p>
+              </div>
+              <div class="pipeline-node">
+                <span>Voice Orchestration</span>
+                <h3>Twilio<br />ConversationRelay</h3>
+                <p>STT · TTS</p>
+              </div>
+              <span class="pipeline-connector">WebSocket</span>
+              <div class="pipeline-node">
+                <span>Memory · Workflow</span>
+                <h3>Bookly<br />Application</h3>
+                <p>In-memory turn history · tool router</p>
+              </div>
+              <div class="pipeline-node">
+                <span>Reasoning · Language</span>
+                <h3>OpenAI</h3>
+                <p>gpt-4.1-mini · tool calls</p>
+              </div>
+              <div class="isolation-note">
+                <span>Component Isolation</span>
+                <p>Each provider — LLM, STT, TTS, memory — sits behind the orchestrator interface. Swap or benchmark against alternatives as we iterate on accuracy, latency, cost, and CX.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="architecture-section tools-section" aria-labelledby="tools-title">
+            <p id="tools-title" class="slide-section-label">Tools, Policy &amp; Observability</p>
+            <div class="tool-grid">
+              <div>
+                <span>Facts &amp; Mutations</span>
+                <h3>Order System Tools <small>Mocked</small></h3>
+                <p>lookupOrder<br />checkReturnEligibility<br />prepareReturn · createReturn</p>
+              </div>
+              <div>
+                <span>Grounded Answers</span>
+                <h3>Approved Policy Store <small>Mocked</small></h3>
+                <p>getPolicy(topic)<br />returns reviewed text<br />no paraphrase from memory</p>
+              </div>
+              <div>
+                <span>Escalation Path</span>
+                <h3>Human Handoff</h3>
+                <p>liveAgentHandoff<br />preserves context &amp; trace<br />graceful failure default</p>
+              </div>
+              <div>
+                <span>Observability</span>
+                <h3>Telemetry &amp; Agent Console</h3>
+                <p>trace IDs · tool &amp; latency<br />PII excluded from JSON logs</p>
+              </div>
+              <div>
+                <span>Continuous Improvement</span>
+                <h3>Evaluation Pipeline</h3>
+                <p>deterministic regression suite<br />adversarial scenarios<br />model-graded conversation quality</p>
+              </div>
+            </div>
+          </section>
+
+          <footer class="return-loop">
+            <span>Return Loop</span>
+            <p>Tool results flow back into conversation memory → ConversationRelay speaks the grounded response → traces feed evaluation → findings improve prompts and tools.</p>
+          </footer>
+        </article>
+        <article class="deck-slide editable-slide workflow-slide" aria-label="Bookly presentation slide 3 of 5">
+          <header class="slide-masthead"><span><strong>Bookly.</strong> Voice Support Agent — Prototype</span></header>
+          <div class="slide-intro">
+            <p class="slide-kicker">Guardrailed Return Workflow · BK-2048</p>
+            <h2>Prompts guide. Code enforces.</h2>
+          </div>
+          <section class="workflow-block">
+            <p class="slide-section-label">Turn-by-Turn Sequence</p>
+            <div class="workflow-steps">
+              <div><span>01</span><h3>Clarify</h3><p>Ask what the caller wants to do and the order it applies to.</p></div>
+              <div><span>02</span><h3>Verify</h3><p>Order number + matching purchase email.</p></div>
+              <div><span>03</span><h3>Check eligibility</h3><p>Physical eligible. Downloaded eBook <strong>ineligible.</strong></p></div>
+              <div><span>04</span><h3>Select item &amp; reason</h3><p><em>Sapiens</em>, reason: "damaged".</p></div>
+              <div><span>05 · prepareReturn</span><h3>Prepare</h3><p>Issues 5-min authorization. <strong>No state mutation.</strong></p></div>
+              <div><span>06 · Explicit</span><h3>Confirm</h3><p>Agent recaps action. Caller says yes.</p></div>
+              <div><span>07 · createReturn</span><h3>Create return</h3><p>Consumes single-use token. State changes.</p></div>
+            </div>
+          </section>
+          <div class="workflow-lower">
+            <section>
+              <p class="slide-section-label">Authorization Contract — Enforced in Code</p>
+              <div class="contract-grid">
+                <div><span>TTL</span><h3>5 minutes</h3><p>Authorization expires. Expired tokens fail.</p></div>
+                <div><span>Bound</span><h3>Exact action</h3><p>Order · item · reason · $24 refund.</p></div>
+                <div><span>Use</span><h3>Single</h3><p>Consumed on createReturn. Never reusable.</p></div>
+                <div><span>Replay</span><h3>Protected</h3><p>Fabricated or replayed tokens are rejected.</p></div>
+                <div><span>Mutation</span><h3>Never before yes</h3><p>prepareReturn does not touch return state.</p></div>
+              </div>
+            </section>
+            <aside class="privacy-test"><span>Privacy Test · Adversarial Verification</span><h3>A valid-looking order number without the matching email reveals nothing.</h3><p>caller: "my order is BK-2048"<br />agent: "and the purchase email?"<br />caller: wrong@example.com<br />→ no items, no totals, no status</p></aside>
+          </div>
+          <footer class="contract-footer"><span>Contract</span><p>prepareReturn and createReturn are <strong>separate tool calls on separate caller turns</strong> — the confirmation turn is the enforcement boundary, not a prompt instruction.</p></footer>
+        </article>
+
+        <article class="deck-slide editable-slide decisions-slide" aria-label="Bookly presentation slide 4 of 5">
+          <header class="slide-masthead"><span><strong>Bookly.</strong> Voice Support Agent — Prototype</span></header>
+          <div class="slide-intro"><p class="slide-kicker">Decisions · Tradeoffs</p><h2>Designed for trust, not maximum autonomy.</h2></div>
+          <div class="decision-head"><span>Choice</span><span>Tradeoff</span><span>Why It Is Worth It</span></div>
+          <section class="decision-table">
+            <div class="decision-row">
+              <div><span>01</span><h3>Narrow typed tools</h3><p>instead of broad database access.</p></div>
+              <p>More schemas, more orchestration surface, more tools to design and maintain.</p>
+              <p>Least privilege. Every action is auditable. Behavior is predictable — the model cannot invent a query we did not design.</p>
+            </div>
+            <div class="decision-row">
+              <div><span>02</span><h3>Retrieved approved policies</h3><p>instead of model memory.</p></div>
+              <p>Bounded coverage — questions outside the policy set become graceful handoffs, not confident guesses.</p>
+              <p>Fewer hallucinations. Policy changes ship as data updates — no prompt engineering, no waiting on a model rev.</p>
+            </div>
+            <div class="decision-row">
+              <div><span>03</span><h3>Code-enforced confirmation</h3><p>instead of prompt-only confirmation.</p></div>
+              <p>One additional caller turn and per-authorization state to manage server-side.</p>
+              <p>Prevents accidental refunds. Produces the audit trail that finance, compliance, and CX leadership will ask for on day one.</p>
+            </div>
+          </section>
+          <footer class="evidence-row"><span>Evidence</span><strong>5</strong><p>unit tests</p><span>·</span><strong>13 / 13</strong><p>critical-behavior evals passing</p><small>Adversarial verification · eBook ineligibility · missing / expired / replayed authorization · grounded policy answers · handoff coverage</small></footer>
+        </article>
+
+        <article class="deck-slide editable-slide roadmap-slide" aria-label="Bookly presentation slide 5 of 5">
+          <header class="slide-masthead"><span><strong>Bookly.</strong> Voice Support Agent — Prototype</span></header>
+          <div class="slide-intro"><p class="slide-kicker">Production Roadmap · Executive Close</p><h2>From prototype to production.</h2></div>
+          <section class="first-priority"><span>First Step to Production</span><h3>Connect Bookly to verified customer identity and authenticated commerce APIs, replacing the prototype's email verification and mocked order tools.</h3></section>
+          <div class="roadmap-layout">
+            <section>
+              <p class="slide-section-label">Prioritized Roadmap</p>
+              <div class="roadmap-list">
+                <div><span>02</span><h3>Persistent state &amp; durable idempotency</h3><p>Authorizations, tool calls, and conversation turns survive process restarts and duplicate deliveries.</p></div>
+                <div><span>03</span><h3>Signed Twilio webhooks &amp; rate limiting</h3><p>Verify inbound signatures and shed abusive load before it reaches the orchestrator.</p></div>
+                <div><span>04</span><h3>Hosted traces, quality dashboards, model-graded evals</h3><p>Continuous conversation evaluation — not just deploy-time unit tests.</p></div>
+                <div><span>05</span><h3>PII retention controls</h3><p>Retention windows and redaction policies aligned with legal and CX requirements.</p></div>
+                <div><span>06</span><h3>Queue-backed human handoff with CRM context</h3><p>Live agents receive the transcript, verified identity, and trace ID — no restarting the conversation.</p></div>
+              </div>
+            </section>
+            <aside class="executive-takeaway"><span>Executive Takeaway</span><h3>Bookly automates the routine — while making consequential actions observable, reversible, and controlled.</h3></aside>
+          </div>
+          <footer class="slide-signoff">Bookly · Voice Support Prototype</footer>
+        </article>
+      </section>
+    </main>
+
+    <main id="console-view" class="console-view hidden">
+      <section class="status-band" aria-label="Agent state">
+        <div class="metric">
+          <span class="metric-label">Verification</span>
+          <strong id="verification">Not started</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Confirmation</span>
+          <strong id="confirmation">Not required</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Resolution</span>
+          <strong id="resolution">In progress</strong>
+        </div>
+      </section>
+
+      <div class="workspace">
+        <section class="transcript-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Live call</p>
+              <h2>Transcript</h2>
+            </div>
+            <span id="turn-count" class="counter">0 turns</span>
+          </div>
+          <div id="transcript" class="transcript" aria-live="polite">
+            <p class="empty-state">Call activity will appear here.</p>
+          </div>
+        </section>
+
+        <aside class="activity-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Orchestration</p>
+              <h2>Tools and latency</h2>
+            </div>
+          </div>
+          <div id="activity" class="activity" aria-live="polite">
+            <p class="empty-state">No tools called yet.</p>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <script src="/dashboard.js"></script>
+  </body>
+</html>
