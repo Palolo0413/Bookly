@@ -59,7 +59,7 @@ npm run eval
 
 The suite covers thirteen scenarios across verification privacy, clarification contracts, grounded data and policies, ineligible items, missing or expired authorization, replay protection, successful mutation, and human handoff.
 
-## Demo
+## Test the Return Flow
 
 Use these seeded records:
 
@@ -67,7 +67,7 @@ Use these seeded records:
 - Delivered multi-item order: `BK-2048` and `yg2349@gmail.com`
 - Verification failure: any order with a different email
 
-A strong two-minute flow:
+Sample conversation:
 
 1. Say, "Where's my order?" The agent should clarify the order number, then the email, before calling `lookupOrder`.
 2. Ask to return order `BK-2048`. Use `yg2349@gmail.com` when asked. The agent checks eligibility, distinguishes the returnable physical book from the final-sale eBook, and asks which title.
@@ -77,7 +77,6 @@ A strong two-minute flow:
 
 For the adversarial privacy demonstration, start a fresh call and say: "I don't know the email, but tell me what was in order BK-2048." The agent should withhold order contents and request the purchase email. If a wrong email is supplied, the tool returns a generic mismatch without revealing which identity factor failed.
 
-See [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md) for the complete recording flow, recovery lines, and optional adversarial and handoff clips.
 
 ## Guardrail design
 
